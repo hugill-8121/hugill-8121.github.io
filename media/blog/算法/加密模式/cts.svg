@@ -23,16 +23,15 @@
   <text x="260" y="85" text-anchor="middle">明文Pₙ₋₁</text>
 
   <!-- Pn 拼接块 -->
-  <rect x="440" y="60" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  <rect x="440" y="60" width="80" height="40" rx="6" fill="#e8f0fe" stroke="#333"/> 
   
-  <text x="480" y="82" text-anchor="middle" font-size="11" fill="#c62828">
-    C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  <text x="560" y="85" text-anchor="middle" font-size="11" fill="#c62828">
+    填充C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" dx="-12" font-size="9">tail</tspan>
   </text>
   
-  <rect x="520" y="60" width="80" height="40" rx="6" fill="#e8f0fe" stroke="#333"/>
-  <text x="560" y="85" text-anchor="middle" font-size="11">明文Pₙ(不完整)</text>
-  
-  <text x="490" y="55" font-size="11" fill="#c62828">拼接成完整块</text>
+  <rect x="520" y="60" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  <text  x="480" y="82" text-anchor="middle" font-size="11">明文Pₙ(short)</text>
+
 
   <!-- 加密箭头 -->
   <line x1="260" y1="100" x2="260" y2="150" stroke="#333" marker-end="url(#arrow)"/>
@@ -42,24 +41,22 @@
   <text x="530" y="130" font-size="11" fill="#c62828">enc</text>
 
   <!-- 第二行：密文块 -->
-  <rect x="180" y="150" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
-  
-  <text x="220" y="172" text-anchor="middle" font-size="11" fill="#c62828">
-    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  <rect x="180" y="150" width="80" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
+  <text x="220" y="172" text-anchor="middle" font-size="11">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" dx="-12" font-size="9">head</tspan>
   </text>
   
-  <rect x="260" y="150" width="80" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
-  
-  <text x="300" y="172" text-anchor="middle" font-size="11">
-    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">tail</tspan>
+  <rect x="260" y="150" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  <text x="300" y="172" text-anchor="middle" font-size="11" fill="#c62828">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" dx="-12" font-size="9">tail</tspan>
   </text>
 
   <rect x="440" y="150" width="160" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
   <text x="520" y="175" text-anchor="middle">密文Cₙ</text>
 
   <!-- 红色反馈线 -->
-    <path d="M 220 190 L 220 220 L 380 220 L 380 80 L 435 80" fill="none" stroke="#c62828" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
-  <text x="250" y="215" font-size="11" fill="#c62828">窃取前缀填充</text>
+    <path d="M 340 170 L 380 170 L 380 45 L 560 45 L 560 60" fill="none" stroke="#c62828" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
+    <text x="390" y="80" font-size="11" writing-mode="tb" fill="#c62828">窃取前缀填充</text>
 
   <!-- 分隔虚线 -->
   <line x1="20" y1="240" x2="980" y2="240" stroke="#ccc" stroke-dasharray="6,4"/>
@@ -77,13 +74,13 @@
   
   <rect x="840" y="60" width="30" height="30" fill="#ffebee" stroke="#c62828"/>
   <text x="855" y="80" text-anchor="middle" font-size="9" fill="#c62828">
-    C<tspan dy="3" font-size="7">n-1</tspan><tspan dy="-7" font-size="7">tail</tspan>
+    C<tspan dy="3" font-size="7">n-1</tspan><tspan dy="-7" dx="-10" font-size="7">head</tspan>
   </text>
   
   <rect x="870" y="60" width="60" height="30" fill="#e8f5e9" stroke="#2e7d32"/>
   <text x="900" y="80" text-anchor="middle" font-size="9" fill="#2e7d32">Cₙ</text>
   
-  <text x="855" y="100" text-anchor="middle" font-size="10" fill="#555">输出: ... ‖ Cₙ₋₁(tail) ‖ Cₙ</text>
+  <text x="855" y="100" text-anchor="middle" font-size="10" fill="#555">输出: ... ‖ Cₙ₋₁(head) ‖ Cₙ</text>
 
   <!-- CS2 -->
   <text x="720" y="130" text-anchor="middle" font-weight="bold" fill="#1a73e8">CS2</text>
@@ -97,10 +94,10 @@
   
   <rect x="900" y="120" width="30" height="30" fill="#ffebee" stroke="#c62828"/>
   <text x="915" y="140" text-anchor="middle" font-size="9" fill="#c62828">
-    C<tspan dy="3" font-size="7">n-1</tspan><tspan dy="-7" font-size="7">tail</tspan>
+    C<tspan dy="3" font-size="7">n-1</tspan><tspan dy="-7" dx="-10"  font-size="7">head</tspan>
   </text>
   
-  <text x="855" y="160" text-anchor="middle" font-size="10" fill="#555">输出: ... ‖ Cₙ ‖ Cₙ₋₁(tail)</text>
+  <text x="855" y="160" text-anchor="middle" font-size="10" fill="#555">输出: ... ‖ Cₙ ‖ Cₙ₋₁(head)</text>
 
   <!-- CS3 -->
   <text x="720" y="190" text-anchor="middle" font-weight="bold" fill="#1a73e8">CS3</text>
@@ -122,21 +119,20 @@
 
   <!-- 第一排：输入密文 (Cn-1 拆分 + Cn) -->
   <!-- Cn-1 Head -->
-  <rect x="180" y="290" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
-  <text x="220" y="315" text-anchor="middle" font-size="11" fill="#c62828">
-    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  <rect x="260" y="290" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  <text x="300" y="315" text-anchor="middle" font-size="11" fill="#c62828">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" dx="-12"  font-size="9">tail</tspan>
   </text>
   
   <!-- Cn-1 Tail -->
-  <rect x="260" y="290" width="80" height="40" rx="6" fill="#e8f5e9" stroke="#c62828"/>
-  <text x="300" y="315" text-anchor="middle" font-size="11">
-    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">tail</tspan>
+  <rect x="180" y="290" width="80" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
+  <text x="220" y="315" text-anchor="middle" font-size="11">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
   </text>
 
     <!-- 新增：从解密出的 Cn-1 head 指回上一行的 Cn-1 head (左上左下形式) -->
-  <path d="M 440 420 L 380 420 L 380 270 L 220 270 L 220 285" fill="none" stroke="#c62828" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
-  <text x="250" y="265" font-size="11" fill="#c62828">还原前缀填充</text>
-
+  <path d="M 560 440 L 560 460 L 380 460 L 380 310 L 340 310" fill="none" stroke="#c62828" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
+  <text x="390" y="340" font-size="11" writing-mode="tb"  fill="#c62828">还原前缀填充</text>
 
   <!-- Cn -->
   <rect x="440" y="290" width="160" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
@@ -157,11 +153,11 @@
   <text x="260" y="425" text-anchor="middle">明文Pₙ₋₁</text>
 
   <!-- 拼接块：Cn-1 Head + Pn -->
-  <rect x="440" y="400" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
-  <text x="480" y="422" text-anchor="middle" font-size="11" fill="#c62828">
-    C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  <rect x="520" y="400" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  <text x="560" y="425"  text-anchor="middle" font-size="11" fill="#c62828">
+    C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" dx="-12" font-size="9">tail</tspan>
   </text>
   
-  <rect x="520" y="400" width="80" height="40" rx="6" fill="#e8f0fe" stroke="#333"/>
-  <text x="560" y="425" text-anchor="middle" font-size="11">明文Pₙ(不完整)</text>
+  <rect x="440" y="400" width="80" height="40" rx="6" fill="#e8f0fe" stroke="#333"/>
+  <text x="480" y="422" text-anchor="middle" font-size="11">明文Pₙ(short)</text>
 </svg>
