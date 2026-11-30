@@ -214,12 +214,12 @@
 
   <rect x="780" y="560" width="50" height="36" rx="6" fill="#e8f5e9" stroke="#333"/>
   <text x="805" y="580" text-anchor="middle" font-size="10">
-    明文P<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-10" dx="-12" font-size="9">head</tspan>
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-10" dx="-12" font-size="9">head</tspan>
   </text>
 
   <rect x="830" y="560" width="50" height="36" rx="6"  fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
   <text x="855" y="580" text-anchor="middle" font-size="10"  fill="#c62828">
-    明文P<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-10" dx="-12" font-size="9">tail</tspan>
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-10" dx="-12" font-size="9">tail</tspan>
   </text>
 
   <!-- 每列解密：C -> ⊕ -> dec(K1) -> ⊕ -> P -->
