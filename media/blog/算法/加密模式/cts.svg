@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" font-family="Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#c62828"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1565c0"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="500" y="24" text-anchor="middle" font-size="16" font-weight="bold">CTS：密文窃取 (Ciphertext Stealing)</text>
+
+  <!-- ================= 加密流程部分 ================= -->
+  <text x="40" y="48" font-size="13" fill="#555">加密过程</text>
+
+  <!-- 第一行：明文块 -->
+  <!-- Pn-1 -->
+  <rect x="180" y="60" width="160" height="40" rx="6" fill="#e8f0fe" stroke="#333"/>
+  <text x="260" y="85" text-anchor="middle">明文Pₙ₋₁</text>
+
+  <!-- Pn 拼接块 -->
+  <rect x="440" y="60" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  
+  <text x="480" y="82" text-anchor="middle" font-size="11" fill="#c62828">
+    C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  </text>
+  
+  <rect x="520" y="60" width="80" height="40" rx="6" fill="#e8f0fe" stroke="#333"/>
+  <text x="560" y="85" text-anchor="middle" font-size="11">明文Pₙ(不完整)</text>
+  
+  <text x="490" y="55" font-size="11" fill="#c62828">拼接成完整块</text>
+
+  <!-- 加密箭头 -->
+  <line x1="260" y1="100" x2="260" y2="150" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="270" y="130" font-size="11" fill="#c62828">enc</text>
+
+  <line x1="520" y1="100" x2="520" y2="150" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="530" y="130" font-size="11" fill="#c62828">enc</text>
+
+  <!-- 第二行：密文块 -->
+  <rect x="180" y="150" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  
+  <text x="220" y="172" text-anchor="middle" font-size="11" fill="#c62828">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  </text>
+  
+  <rect x="260" y="150" width="80" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
+  
+  <text x="300" y="172" text-anchor="middle" font-size="11">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">tail</tspan>
+  </text>
+
+  <rect x="440" y="150" width="160" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
+  <text x="520" y="175" text-anchor="middle">密文Cₙ</text>
+
+  <!-- 红色反馈线 -->
+    <path d="M 220 190 L 220 220 L 380 220 L 380 80 L 435 80" fill="none" stroke="#c62828" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
+  <text x="250" y="215" font-size="11" fill="#c62828">窃取前缀填充</text>
+
+  <!-- 分隔虚线 -->
+  <line x1="20" y1="240" x2="980" y2="240" stroke="#ccc" stroke-dasharray="6,4"/>
+
+  <!-- ================= 输出格式对比部分 ================= -->
+  <text x="670" y="48" text-anchor="middle" font-size="13" fill="#555">密文输出格式对比</text>
+  <text x="800" y="235" text-anchor="middle" font-size="13" fill="#c62828">注释：标准块长度下CS3最后两块顺序颠倒，CS1/CS2一致</text>
+
+  <!-- CS1 -->
+  <text x="720" y="70" text-anchor="middle" font-weight="bold" fill="#1a73e8">CS1</text>
+  <text x="720" y="85" text-anchor="middle" font-size="11" fill="#555">不交换顺序</text>
+  
+  <rect x="780" y="60" width="60" height="30" fill="#eee" stroke="#999"/>
+  <text x="810" y="80" text-anchor="middle" font-size="9">... Cₙ₋₂</text>
+  
+  <rect x="840" y="60" width="30" height="30" fill="#ffebee" stroke="#c62828"/>
+  <text x="855" y="80" text-anchor="middle" font-size="9" fill="#c62828">
+    C<tspan dy="3" font-size="7">n-1</tspan><tspan dy="-7" font-size="7">tail</tspan>
+  </text>
+  
+  <rect x="870" y="60" width="60" height="30" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="900" y="80" text-anchor="middle" font-size="9" fill="#2e7d32">Cₙ</text>
+  
+  <text x="855" y="100" text-anchor="middle" font-size="10" fill="#555">输出: ... ‖ Cₙ₋₁(tail) ‖ Cₙ</text>
+
+  <!-- CS2 -->
+  <text x="720" y="130" text-anchor="middle" font-weight="bold" fill="#1a73e8">CS2</text>
+  <text x="720" y="145" text-anchor="middle" font-size="11" fill="#555">交换最后两块</text>
+  
+  <rect x="780" y="120" width="60" height="30" fill="#eee" stroke="#999"/>
+  <text x="810" y="140" text-anchor="middle" font-size="9">... Cₙ₋₂</text>
+  
+  <rect x="840" y="120" width="60" height="30" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="870" y="140" text-anchor="middle" font-size="9" fill="#2e7d32">Cₙ</text>
+  
+  <rect x="900" y="120" width="30" height="30" fill="#ffebee" stroke="#c62828"/>
+  <text x="915" y="140" text-anchor="middle" font-size="9" fill="#c62828">
+    C<tspan dy="3" font-size="7">n-1</tspan><tspan dy="-7" font-size="7">tail</tspan>
+  </text>
+  
+  <text x="855" y="160" text-anchor="middle" font-size="10" fill="#555">输出: ... ‖ Cₙ ‖ Cₙ₋₁(tail)</text>
+
+  <!-- CS3 -->
+  <text x="720" y="190" text-anchor="middle" font-weight="bold" fill="#1a73e8">CS3</text>
+  <text x="720" y="205" text-anchor="middle" font-size="11" fill="#555">标准填充 (变长)</text>
+  
+  <rect x="780" y="180" width="60" height="30" fill="#eee" stroke="#999"/>
+  <text x="810" y="200" text-anchor="middle" font-size="9">... Cₙ₋₂</text>
+  
+  <rect x="840" y="180" width="60" height="30" fill="#ffebee" stroke="#c62828"/>
+  <text x="870" y="200" text-anchor="middle" font-size="9" fill="#c62828">Cₙ₋₁</text>
+  
+  <rect x="900" y="180" width="60" height="30" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="930" y="200" text-anchor="middle" font-size="9" fill="#2e7d32">Cₙ</text>
+  
+  <text x="870" y="220" text-anchor="middle" font-size="10" fill="#555">输出: ... ‖ Cₙ₋₁(完整) ‖ Cₙ(完整)</text>
+
+  <!-- ================= 解密流程部分 ================= -->
+  <text x="40" y="270" font-size="13" fill="#555">解密过程</text>
+
+  <!-- 第一排：输入密文 (Cn-1 拆分 + Cn) -->
+  <!-- Cn-1 Head -->
+  <rect x="180" y="290" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  <text x="220" y="315" text-anchor="middle" font-size="11" fill="#c62828">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  </text>
+  
+  <!-- Cn-1 Tail -->
+  <rect x="260" y="290" width="80" height="40" rx="6" fill="#e8f5e9" stroke="#c62828"/>
+  <text x="300" y="315" text-anchor="middle" font-size="11">
+    密文C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">tail</tspan>
+  </text>
+
+    <!-- 新增：从解密出的 Cn-1 head 指回上一行的 Cn-1 head (左上左下形式) -->
+  <path d="M 440 420 L 380 420 L 380 270 L 220 270 L 220 285" fill="none" stroke="#c62828" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
+  <text x="250" y="265" font-size="11" fill="#c62828">还原前缀填充</text>
+
+
+  <!-- Cn -->
+  <rect x="440" y="290" width="160" height="40" rx="6" fill="#e8f5e9" stroke="#333"/>
+  <text x="520" y="315" text-anchor="middle">密文Cₙ</text>
+
+  <!-- 黑色长箭头：从 Cn-1 指向下方的 Pn-1 -->
+  <line x1="260" y1="330" x2="260" y2="400" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="265" y="360" font-size="10" fill="#555">dec</text>
+
+  <!-- 黑色长箭头：从 Cn 指向下方的 Pn 和 Head -->
+  <line x1="520" y1="330" x2="520" y2="400" stroke="#333" marker-end="url(#arrow)"/>
+  <text x="530" y="360" font-size="10" fill="#555">dec</text>
+
+  <!-- 第二排：解密结果 (下移) -->
+  
+  <!-- Pn-1 -->
+  <rect x="180" y="400" width="160" height="40" rx="6" fill="#e8f0fe" stroke="#333"/>
+  <text x="260" y="425" text-anchor="middle">明文Pₙ₋₁</text>
+
+  <!-- 拼接块：Cn-1 Head + Pn -->
+  <rect x="440" y="400" width="80" height="40" rx="6" fill="none" stroke="#c62828" stroke-dasharray="6,4"/>
+  <text x="480" y="422" text-anchor="middle" font-size="11" fill="#c62828">
+    C<tspan dy="5" font-size="9">n-1</tspan><tspan dy="-11" font-size="9">head</tspan>
+  </text>
+  
+  <rect x="520" y="400" width="80" height="40" rx="6" fill="#e8f0fe" stroke="#333"/>
+  <text x="560" y="425" text-anchor="middle" font-size="11">明文Pₙ(不完整)</text>
+</svg>
