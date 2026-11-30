@@ -6,6 +6,7 @@ import { encodePath, getGithubToken } from '../core/utils.js';
 import { handleAuthFailure } from '../core/auth.js';
 import { createOctokit, fetchRepoFileText, isAuthError } from '../../lib/github-api.js';
 import { loadBlogContent, renderMarkdown, switchToShow } from '../../lib/blog-utils.js';
+import { ensureCommitsLoaded } from './list.js';
 
 
 // 根据标题/uuid 显示博客
@@ -22,8 +23,12 @@ export async function showBlogByIdentity(identity = {}) {
     state.currentBlog = blogInfo;
     switchToShow(blogInfo, dom);
     loadBlogContent(blogInfo, dom, renderMarkdown, { content: state.blogContentCache.get(blogInfo.path) });
-    // 首页已经一次性批量取过提交信息，详情页直接用，不再单独请求
-    if (!showCommitFromCache(blogInfo)) loadCommitInfo(blogInfo);
+    // 首页已经一次性批量取过提交信息，详情页直接用；直开详情页时等那一次批量请求回来，不再单独请求
+    if (!showCommitFromCache(blogInfo)) {
+        ensureCommitsLoaded()
+            .then(() => { if (!showCommitFromCache(blogInfo)) loadCommitInfo(blogInfo); })
+            .catch(() => loadCommitInfo(blogInfo));
+    }
 }
 
 // 从首页批量拉取的结果里取这条文章的提交信息

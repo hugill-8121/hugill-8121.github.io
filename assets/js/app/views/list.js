@@ -90,6 +90,7 @@ async function processBlogData(cfg) {
     state.allBlogs = [];
     state.allTags.clear();
     state.globalCommitMap.clear();
+    commitLoadPromise = null; // 重新解析配置后允许重新批量拉取一次
 
     // 适配配置文件格式，博客数据在 blogs 字段下
     const blogs = cfg.blogs || cfg;
@@ -124,8 +125,22 @@ async function processBlogData(cfg) {
         loadRepoTreeOnce().catch(err => console.warn('预取仓库树失败:', err));
     }
 
-    // 异步加载commit信息
-    loadCommitsAsync();
+    // 异步加载commit信息（整个页面只跑一次，详情页会复用这个 Promise）
+    ensureCommitsLoaded();
+}
+
+// 提交信息只批量拉一次：首页初次渲染和详情页直开共用同一个请求，
+// 已有结果时直接返回，不再重复请求。
+let commitLoadPromise = null;
+
+export function ensureCommitsLoaded() {
+    if (!commitLoadPromise) {
+        commitLoadPromise = loadCommitsAsync().catch(error => {
+            console.warn('加载提交信息失败:', error);
+            commitLoadFailed = true;
+        });
+    }
+    return commitLoadPromise;
 }
 
 // 提交信息本地缓存（GitHub API 限流/断网时仍能显示时间筛选）
