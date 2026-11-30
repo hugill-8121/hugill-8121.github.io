@@ -30,6 +30,7 @@ const el = {
     folderOptions: $('host-folder-options'),
     search: $('host-search'),
     filters: $('host-filters'),
+    breadcrumb: $('host-breadcrumb'),
     count: $('host-count'),
     grid: $('host-grid'),
     empty: $('host-empty'),
@@ -44,6 +45,8 @@ let busy = false;
 let filter = 'all';
 let keyword = '';
 let currentUser = null;
+// 当前打开的目录（默认 media 根）。所有目录内容都来自一次性拉取的 items，切目录不再请求接口。
+let currentDir = HOST_ROOT;
 
 // ==================== 基础 ====================
 
@@ -182,13 +185,157 @@ function logout() {
 
 // ==================== 渲染 ====================
 
+// ==================== 目录视图 ====================
+
+function parentDir(dir) {
+    if (dir === HOST_ROOT) return null;
+    const parts = dir.split('/');
+    parts.pop();
+    return parts.join('/') || HOST_ROOT;
+}
+
+// 当前目录的直接子目录：按 items 的 path 前缀推导，纯内存计算
+function childDirs() {
+    const prefix = currentDir + '/';
+    const map = new Map();
+    items.forEach(item => {
+        if (!item.path.startsWith(prefix)) return;
+        const rest = item.path.slice(prefix.length);
+        const cut = rest.indexOf('/');
+        if (cut < 0) return;
+        const name = rest.slice(0, cut);
+        const path = `${prefix}${name}`;
+        if (!map.has(path)) map.set(path, { name, path, count: 0, size: 0 });
+        const bucket = map.get(path);
+        bucket.count += 1;
+        bucket.size += Number(item.size) || 0;
+    });
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'zh'));
+}
+
+// 当前目录下的直接文件（不含子目录里的）
+function currentFiles() {
+    const prefix = currentDir + '/';
+    return items.filter(item => {
+        if (!item.path.startsWith(prefix)) return false;
+        return !item.path.slice(prefix.length).includes('/');
+    });
+}
+
+function kindMatches(name) {
+    return filter === 'all' || fileKind(name) === filter;
+}
+
+// 搜索时跨目录平铺结果；未搜索时只看当前目录
 function visibleItems() {
     const kw = keyword.toLowerCase();
-    return items.filter(item => {
-        if (filter !== 'all' && fileKind(item.name) !== filter) return false;
-        if (kw && !item.path.toLowerCase().includes(kw)) return false;
-        return true;
+    if (kw) {
+        return items.filter(item => {
+            if (!kindMatches(item.name)) return false;
+            return item.path.toLowerCase().includes(kw);
+        });
+    }
+    return currentFiles().filter(item => kindMatches(item.name));
+}
+
+function openDir(path) {
+    const next = path && path.startsWith(HOST_ROOT) ? path : HOST_ROOT;
+    currentDir = next;
+    keyword = '';
+    if (el.search) el.search.value = '';
+    if (el.target) el.target.value = currentDir;
+    if (location.hash !== `#/${currentDir}`) {
+        history.replaceState(null, '', `#/${currentDir}`);
+    }
+    renderGrid();
+}
+
+function renderBreadcrumb() {
+    if (!el.breadcrumb) return;
+    el.breadcrumb.innerHTML = '';
+    const parts = currentDir.split('/');
+
+    if (keyword) {
+        const tip = document.createElement('span');
+        tip.className = 'host-crumb current';
+        tip.textContent = `搜索结果（${keyword}）`;
+        el.breadcrumb.appendChild(tip);
+        return;
+    }
+
+    const up = parentDir(currentDir);
+    if (up) {
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'host-crumb';
+        upBtn.innerHTML = '<i class="fa fa-level-up"></i> 上一级';
+        upBtn.addEventListener('click', () => openDir(up));
+        el.breadcrumb.appendChild(upBtn);
+        const sep = document.createElement('span');
+        sep.className = 'host-crumb-sep';
+        sep.textContent = '/';
+        el.breadcrumb.appendChild(sep);
+    }
+
+    let acc = '';
+    parts.forEach((part, index) => {
+        acc = acc ? `${acc}/${part}` : part;
+        const dirPath = acc;
+        if (index) {
+            const sep = document.createElement('span');
+            sep.className = 'host-crumb-sep';
+            sep.textContent = '/';
+            el.breadcrumb.appendChild(sep);
+        }
+        const isLast = index === parts.length - 1;
+        if (isLast) {
+            const current = document.createElement('span');
+            current.className = 'host-crumb current';
+            current.textContent = part;
+            current.title = index === 0 ? 'media/（根目录）' : acc;
+            el.breadcrumb.appendChild(current);
+            return;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'host-crumb';
+        btn.textContent = part;
+        btn.title = dirPath;
+        btn.addEventListener('click', () => openDir(dirPath));
+        el.breadcrumb.appendChild(btn);
     });
+}
+
+function renderGrid() {
+    const searching = !!keyword;
+    const list = visibleItems();
+    const folders = searching ? [] : childDirs();
+
+    el.grid.innerHTML = '';
+    folders.forEach(folder => el.grid.appendChild(folderCard(folder)));
+    list.forEach(item => el.grid.appendChild(hostCard(item)));
+
+    renderBreadcrumb();
+
+    const total = items.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
+    if (searching) {
+        el.count.textContent = `搜索到 ${list.length} 个文件 · 全库 ${items.length} 个 / ${formatSize(total)}`;
+    } else {
+        const size = list.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
+        const pieces = [];
+        if (folders.length) pieces.push(`${folders.length} 个文件夹`);
+        if (list.length || !folders.length) pieces.push(`${list.length} 个文件 · ${formatSize(size)}`);
+        el.count.textContent = pieces.join(' · ');
+    }
+
+    el.empty.textContent = searching
+        ? '没有匹配的资源'
+        : (folders.length || currentDir !== HOST_ROOT
+            ? '这个文件夹里还没有资源'
+            : 'media/ 下还没有资源，上传第一张图试试。');
+    el.empty.style.display = (list.length || folders.length) ? 'none' : 'block';
+    if (el.baseUrl) el.baseUrl.textContent = `${pagesBaseUrl()}${HOST_ROOT}/`;
+    renderFolderOptions();
 }
 
 function kindIcon(name) {
@@ -218,6 +365,55 @@ function opButton(iconClass, title, onClick, extraClass = '') {
         onClick();
     });
     return btn;
+}
+
+function folderCard(folder) {
+    const card = document.createElement('div');
+    card.className = 'host-card host-folder';
+    card.dataset.path = folder.path;
+    card.title = `打开 ${folder.path}`;
+
+    const media = document.createElement('div');
+    media.className = 'host-media folder';
+    const icon = document.createElement('div');
+    icon.className = 'host-media-icon';
+    const iconNode = document.createElement('i');
+    iconNode.className = 'fa fa-folder';
+    icon.appendChild(iconNode);
+    const ext = document.createElement('span');
+    ext.textContent = '文件夹';
+    icon.appendChild(ext);
+    media.appendChild(icon);
+    card.addEventListener('click', event => {
+        if (event.target.closest('.host-ops')) return;
+        openDir(folder.path);
+    });
+
+    const meta = document.createElement('div');
+    meta.className = 'host-meta';
+
+    const name = document.createElement('div');
+    name.className = 'host-name';
+    name.textContent = folder.name;
+    name.title = folder.path;
+
+    const sub = document.createElement('div');
+    sub.className = 'host-sub';
+    sub.textContent = `${folder.count} 项 · ${formatSize(folder.size)}`;
+    sub.title = folder.path;
+
+    const ops = document.createElement('div');
+    ops.className = 'host-ops';
+    ops.appendChild(opButton('fa-folder-open-o', '进入文件夹', () => openDir(folder.path)));
+    ops.appendChild(opButton('fa-link', '复制目录直链', () => copyText(hostUrlFor(folder.path), '目录直链已复制')));
+
+    meta.appendChild(name);
+    meta.appendChild(sub);
+    meta.appendChild(ops);
+
+    card.appendChild(media);
+    card.appendChild(meta);
+    return card;
 }
 
 function hostCard(item) {
@@ -290,19 +486,6 @@ function renderFolderOptions() {
     Array.from(folders)
         .sort((a, b) => a.localeCompare(b, 'zh'))
         .forEach(path => el.folderOptions.appendChild(new Option(path, path)));
-}
-
-function renderGrid() {
-    const list = visibleItems();
-    el.grid.innerHTML = '';
-    list.forEach(item => el.grid.appendChild(hostCard(item)));
-
-    const total = items.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
-    el.count.textContent = `${list.length} / ${items.length} 项 · ${formatSize(total)}`;
-    el.empty.textContent = items.length ? '当前筛选没有匹配的资源' : 'media/ 下还没有资源，上传第一张图试试。';
-    el.empty.style.display = list.length ? 'none' : 'block';
-    if (el.baseUrl) el.baseUrl.textContent = `${pagesBaseUrl()}${HOST_ROOT}/`;
-    renderFolderOptions();
 }
 
 // ==================== 数据 ====================
@@ -452,7 +635,8 @@ async function uploadFiles(fileList) {
         });
         items.sort((a, b) => a.path.localeCompare(b.path, 'zh'));
         loaded = true;
-        renderGrid();
+        if (target !== currentDir) openDir(target);
+        else renderGrid();
         await copyText(hostUrlFor(picked[0].path), `已上传 ${picked.length} 个文件，首个直链已复制`);
         setStatus(picked.length > 1 ? `已上传 ${picked.length} 个文件（Pages 重建后外链生效）` : '已上传（Pages 重建后外链生效）');
     } catch (error) {
@@ -575,6 +759,10 @@ function bindEvents() {
 async function init() {
     el.empty.textContent = '正在读取 media/ 目录...';
     setStatus('正在读取 media/ 目录...');
+    // 支持 #/media/pictures/desktop 这样的目录深链，刷新后停在原目录
+    const hashPath = decodeURIComponent(String(location.hash || '').replace(/^#\/?/, ''));
+    if (hashPath.startsWith(HOST_ROOT)) currentDir = hashPath.replace(/\/+$/, '') || HOST_ROOT;
+    if (el.target) el.target.value = currentDir;
     bindEvents();
     await restoreAuth();
     await loadItems(false);

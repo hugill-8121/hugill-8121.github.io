@@ -6,7 +6,7 @@
     <title>图床 · media/</title>
     <meta name="description" content="把仓库 media/ 目录当作图床：上传即得 Pages 直链，站外页面和 Markdown 编辑器可直接引用。">
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
-    <link rel="stylesheet" href="assets/css/host.css">
+    <link rel="stylesheet" href="assets/css/host.css?v=20261130">
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
 </head>
 <body>
@@ -54,6 +54,8 @@
             </div>
         </div>
 
+        <nav class="host-breadcrumb" id="host-breadcrumb" aria-label="目录路径"></nav>
+
         <div class="host-toolbar">
             <input type="text" id="host-search" class="host-search" placeholder="搜索文件名 / 路径">
             <div class="host-filters" id="host-filters">
@@ -71,6 +73,6 @@
         <div class="host-status" id="host-status" style="display: none;"></div>
     </main>
 
-    <script type="module" src="./assets/js/host/main.js"></script>
+    <script type="module" src="./assets/js/host/main.js?v=20261130"></script>
 </body>
 </html>

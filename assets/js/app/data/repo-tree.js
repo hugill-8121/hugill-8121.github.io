@@ -6,9 +6,23 @@ import { handleAuthFailure } from '../core/auth.js';
 import { loadFoldersForEdit } from '../views/editor.js';
 import { createOctokit, isAuthError, listRepoPaths } from '../../lib/github-api.js';
 
-// ==================== 资源栏（media 目录） ====================
+// ==================== 资源栏（media/blog 目录） ====================
 
-export const RESOURCE_ROOT = 'media';
+// 博客专用的资源根目录：资源栏、上传目标、图片直链都以它为准
+export const RESOURCE_ROOT = 'media/blog';
+
+// 仓库绝对路径 → 资源目录内的相对段；不在资源目录下返回 null
+function resourceRelativeParts(path) {
+    const raw = String(path || '');
+    if (raw === RESOURCE_ROOT) return [];
+    if (!raw.startsWith(RESOURCE_ROOT + '/')) return null;
+    return raw.slice(RESOURCE_ROOT.length + 1).split('/').filter(Boolean);
+}
+
+// 相对段 → 仓库绝对路径
+function resourceJoin(parts) {
+    return parts.length ? `${RESOURCE_ROOT}/${parts.join('/')}` : RESOURCE_ROOT;
+}
 
 const REPO_TREE_TTL = 5 * 60 * 1000;
 /**
@@ -69,27 +83,27 @@ export function buildResourceTree(paths) {
     };
 
     const addFile = (path, meta = {}) => {
-        const parts = path.split('/').filter(Boolean);
-        if (parts[0] !== RESOURCE_ROOT || parts.length < 2) return;
+        const parts = resourceRelativeParts(path);
+        if (!parts || !parts.length) return;
         if (parts[parts.length - 1] === '.gitkeep') return;
         let node = root;
-        for (let i = 1; i < parts.length - 1; i++) {
-            node = ensureFolder(node, parts[i], parts.slice(0, i + 1).join('/'));
+        for (let i = 0; i < parts.length - 1; i++) {
+            node = ensureFolder(node, parts[i], resourceJoin(parts.slice(0, i + 1)));
         }
         node.files.push(Object.assign({
             name: parts[parts.length - 1],
             path,
-            parentPath: parts.slice(0, -1).join('/')
+            parentPath: resourceJoin(parts.slice(0, -1))
         }, meta));
     };
 
     (paths || []).forEach(item => {
+        const parts = resourceRelativeParts(item.path);
+        if (!parts) return;
         if (item.type === 'folder') {
-            const parts = item.path.split('/').filter(Boolean);
-            if (parts[0] !== RESOURCE_ROOT) return;
             let node = root;
-            for (let i = 1; i < parts.length; i++) {
-                node = ensureFolder(node, parts[i], parts.slice(0, i + 1).join('/'));
+            for (let i = 0; i < parts.length; i++) {
+                node = ensureFolder(node, parts[i], resourceJoin(parts.slice(0, i + 1)));
             }
         } else {
             // 已登记待提交删除的文件不再展示
@@ -105,11 +119,11 @@ export function buildResourceTree(paths) {
 
     // 待创建的文件夹
     state.pendingResourceFolders.forEach((meta, path) => {
-        const parts = path.split('/').filter(Boolean);
-        if (parts[0] !== RESOURCE_ROOT) return;
+        const parts = resourceRelativeParts(path);
+        if (!parts || !parts.length) return;
         let node = root;
-        for (let i = 1; i < parts.length; i++) {
-            node = ensureFolder(node, parts[i], parts.slice(0, i + 1).join('/'));
+        for (let i = 0; i < parts.length; i++) {
+            node = ensureFolder(node, parts[i], resourceJoin(parts.slice(0, i + 1)));
         }
     });
 

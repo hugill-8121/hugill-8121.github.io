@@ -328,6 +328,61 @@ a {
     white-space: nowrap;
 }
 
+/* 目录面包屑 */
+.host-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    margin-top: 0.9rem;
+    padding: 0.4rem 0.6rem;
+    background: #f8fafc;
+    border: 1px solid #eef0f3;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #6b7280;
+    min-height: 34px;
+}
+
+.host-breadcrumb:empty {
+    display: none;
+}
+
+.host-crumb {
+    border: 0;
+    background: transparent;
+    color: #2563eb;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0.15rem 0.35rem;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    max-width: 15rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.host-crumb:hover {
+    background: #e0edff;
+}
+
+.host-crumb.current {
+    color: #1f2937;
+    font-weight: 600;
+    cursor: default;
+}
+
+.host-crumb.current:hover {
+    background: transparent;
+}
+
+.host-crumb-sep {
+    color: #cbd5e1;
+}
+
 .host-screen {
     margin-top: 0.9rem;
     display: grid;
@@ -348,6 +403,28 @@ a {
 .host-card:hover {
     border-color: #bfdbfe;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+/* 文件夹卡片：默认文件夹图标，打开后进入该目录，不额外请求接口 */
+.host-folder {
+    cursor: pointer;
+}
+
+.host-folder .host-media {
+    background: linear-gradient(135deg, #f8fafc, #eef4ff);
+    cursor: pointer;
+}
+
+.host-folder .host-media-icon {
+    color: #93c5fd;
+}
+
+.host-folder .host-media-icon i {
+    font-size: 2.7rem;
+}
+
+.host-folder .host-media-icon span {
+    color: #a8b6c9;
 }
 
 .host-media {

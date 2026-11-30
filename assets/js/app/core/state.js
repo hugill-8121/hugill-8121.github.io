@@ -41,7 +41,7 @@ export const state = {
     resourceTreeLoaded: false,
     resourceRemotePaths: [],       // [{ path, type }]，一次递归取树后的缓存
     blogFolderPaths: [],           // blog 目录下已有的子文件夹（来自同一次取树）
-    resourceUploadTarget: 'media', // 资源上传目标文件夹
+    resourceUploadTarget: 'media/blog', // 资源上传目标文件夹（博客专用资源根目录）
     repoTreeState: { items: null, loadedAt: 0 },
     resourceDragState: null,       // { path, pending, moved }
 
