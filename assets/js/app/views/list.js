@@ -175,6 +175,8 @@ function applyCommitInfo(path, info) {
 function applyCommitCache() {
     const cache = readCommitCache();
     if (!cache) return false;
+    // 超过 TTL 的缓存不再用于渲染，避免限流时长期显示过期时间
+    if (Date.now() - Number(cache.ts || 0) > COMMIT_CACHE_TTL) return false;
     let applied = 0;
     Object.entries(cache.entries).forEach(([path, info]) => {
         if (!state.globalCommitMap.has(path)) {
@@ -200,6 +202,14 @@ async function loadCommitsAsync() {
     if (applyCommitCache()) {
         renderMonthList();
         renderBlogs();
+    }
+
+    // 匿名访问且本地缓存仍有效：直接用缓存，不再逐篇请求 commits API（省 60 次/小时额度）
+    if (!getGithubToken() && state.globalCommitMap.size > 0) {
+        renderTags();
+        renderMonthList();
+        renderBlogs();
+        return;
     }
 
     if (totalFiles === 0) return;

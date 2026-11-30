@@ -158,6 +158,82 @@ async function getFileCommits(owner, repo, path, branch, token) {
 }
 
 /**
+ * GraphQL：一次请求取多个路径的最新提交
+ * REST 的 commits 接口只能按 path 逐个查（N 篇 = N 次请求），GraphQL 可以用别名
+ * 在一个查询里对多个路径调 history(first:1)，整个首页的提交信息只花 1 次 HTTP 请求。
+ * @param {string} token
+ * @param {string} query
+ * @param {Object} variables
+ * @returns {Promise<Object>}
+ */
+async function graphqlRequest(token, query, variables) {
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, buildHeaders(token));
+    const response = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ query, variables }),
+        cache: 'no-store'
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+        if (response.status === 401) throw makeRequestError('Token 无效或已失效（Bad credentials）', 401);
+        throw makeRequestError(`GraphQL 请求失败: ${response.status} ${response.statusText}`, response.status);
+    }
+    if (!payload || payload.errors) {
+        const message = payload && payload.errors && payload.errors[0] && payload.errors[0].message;
+        throw makeRequestError(`GraphQL 查询失败: ${message || '未知错误'}`, 502);
+    }
+    return payload.data;
+}
+
+// 单个 GraphQL 查询里的别名数量上限：控制在 20 个，避免查询体过大被拒
+const COMMIT_QUERY_CHUNK = 20;
+
+function toRestLikeCommit(node) {
+    const author = node && node.author ? node.author : {};
+    return {
+        sha: node.oid,
+        commit: {
+            message: node.message || '',
+            committer: {
+                date: node.committedDate,
+                name: author.name || ''
+            }
+        },
+        author: { login: (author.user && author.user.login) || '' }
+    };
+}
+
+async function batchGetFileCommitsViaGraphQL(owner, repo, paths, branch, token) {
+    const results = [];
+    for (let start = 0; start < paths.length; start += COMMIT_QUERY_CHUNK) {
+        const chunk = paths.slice(start, start + COMMIT_QUERY_CHUNK);
+        const aliases = chunk
+            .map((path, index) => `    c${index}: history(first: 1, path: ${JSON.stringify(path)}) {`
+                + ' nodes { oid message committedDate author { name user { login } } } }')
+            .join('\n');
+        const query = `query($owner: String!, $name: String!, $expr: String!) {
+  repository(owner: $owner, name: $name) {
+    object(expression: $expr) {
+      ... on Commit {
+${aliases}
+      }
+    }
+  }
+}`;
+        const data = await graphqlRequest(token, query, { owner, name: repo, expr: branch });
+        const root = data && data.repository && data.repository.object;
+        chunk.forEach((path, index) => {
+            const connection = root ? root[`c${index}`] : null;
+            const nodes = (connection && connection.nodes) || [];
+            const commits = nodes.map(toRestLikeCommit);
+            results.push({ path, commits, total: commits.length, error: null });
+        });
+    }
+    return results;
+}
+
+/**
  * 批量获取文件提交记录（并发受限、逐条上报进度）
  * @param {string} owner
  * @param {string} repo
@@ -169,6 +245,19 @@ async function getFileCommits(owner, repo, path, branch, token) {
  * @returns {Promise<Array<{path:string, commits:Array, total:number, error:string|null}>>}
  */
 async function batchGetFileCommits(owner, repo, paths, branch, token, perPage = 100, onProgress) {
+    // 登录态优先走 GraphQL：所有文章的最新提交用 1 次请求取回，不再逐篇打 commits API
+    if (token && paths.length) {
+        try {
+            const batch = await batchGetFileCommitsViaGraphQL(owner, repo, paths, branch, token);
+            if (typeof onProgress === 'function') {
+                try { onProgress(paths.length, paths.length); } catch (_) { /* 进度回调异常不影响主流程 */ }
+            }
+            return batch;
+        } catch (error) {
+            console.warn('GraphQL 批量取提交失败，回退为逐条 REST 查询:', error);
+        }
+    }
+
     // GitHub commits API 的 per_page 上限是 100，超出会返回 422
     const safePerPage = Math.max(1, Math.min(perPage, 100));
     const results = new Array(paths.length);

@@ -22,7 +22,21 @@ export async function showBlogByIdentity(identity = {}) {
     state.currentBlog = blogInfo;
     switchToShow(blogInfo, dom);
     loadBlogContent(blogInfo, dom, renderMarkdown, { content: state.blogContentCache.get(blogInfo.path) });
-    loadCommitInfo(blogInfo);
+    // 首页已经一次性批量取过提交信息，详情页直接用，不再单独请求
+    if (!showCommitFromCache(blogInfo)) loadCommitInfo(blogInfo);
+}
+
+// 从首页批量拉取的结果里取这条文章的提交信息
+function showCommitFromCache(blogInfo) {
+    const info = state.globalCommitMap && state.globalCommitMap.get(blogInfo.path);
+    if (!info || !info.date) return false;
+    displayCommitInfo({
+        author: info.author || '未知',
+        date: new Date(info.date),
+        message: info.message || '',
+        sha: String(info.sha || '').slice(0, 7)
+    }, config.owner, config.repo, info.sha);
+    return true;
 }
 
 // 构造文章详情链接：fresh=1 表示详情页用 GitHub API 读最新正文（绕过 Pages 构建延迟）
