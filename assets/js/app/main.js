@@ -1,16 +1,16 @@
 // 页面入口：只负责启动编排，业务逻辑都在同目录下的各个模块里。
 // index.html 只保留 <script type="module" src="./assets/js/app/main.js">。
 
-import { config, state } from './core/state.js?v=20261201c';
-import { dom } from './core/dom.js?v=20261201c';
-import { getUrlParams, setPageFavicon } from './core/utils.js?v=20261201c';
-import { checkLoginStatus } from './core/auth.js?v=20261201c';
-import { initBlog, loadBlogSettings } from './views/list.js?v=20261201c';
-import { showBlogByIdentity, showFreshBlogFromUrl } from './views/show.js?v=20261201c';
-import { refreshResourceUploadFolders } from './data/resource-queue.js?v=20261201c';
-import { bindNavEvents } from './events/nav.js?v=20261201c';
-import { bindEditorEvents } from './events/editor.js?v=20261201c';
-import { bindResourceEvents } from './events/resource.js?v=20261201c';
+import { config, state } from './core/state.js?v=20261202a';
+import { dom } from './core/dom.js?v=20261202a';
+import { getUrlParams, setPageFavicon } from './core/utils.js?v=20261202a';
+import { checkLoginStatus } from './core/auth.js?v=20261202a';
+import { initBlog, loadBlogSettings } from './views/list.js?v=20261202a';
+import { showBlogByIdentity, showFreshBlogFromUrl } from './views/show.js?v=20261202a';
+import { refreshResourceUploadFolders } from './data/resource-queue.js?v=20261202a';
+import { bindNavEvents } from './events/nav.js?v=20261202a';
+import { bindEditorEvents } from './events/editor.js?v=20261202a';
+import { bindResourceEvents } from './events/resource.js?v=20261202a';
 
 console.log('GitHub 配置:', config);
 

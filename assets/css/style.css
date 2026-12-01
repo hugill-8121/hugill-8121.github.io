@@ -474,11 +474,14 @@ h1 {
 }
 
 /* 独立公式：超宽时单独横向滚动，不截断也不撑破正文 */
-.entry mjx-container[display="true"] {
-    max-width: 100%;
+.entry .katex-display {
     overflow-x: auto;
     overflow-y: hidden;
-    padding-bottom: 2px;
+    padding: 2px 0;
+}
+
+.entry .katex {
+    font-size: 1.05em;
 }
 
 /* API状态弹窗 */

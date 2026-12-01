@@ -1,14 +1,14 @@
 // 顶部导航、登录菜单、API 限额弹窗、时间筛选等事件绑定。
 
-import { state } from '../core/state.js?v=20261201c';
-import { dom } from '../core/dom.js?v=20261201c';
-import { getGithubToken, safeSetStorage, showToast } from '../core/utils.js?v=20261201c';
-import { applyLoggedInUI, handleAuthFailure, updateLoginState } from '../core/auth.js?v=20261201c';
-import { initBlog, renderBlogs, renderMonthList } from '../views/list.js?v=20261201c';
-import { openFileInTab, openNewBlogMode } from '../views/editor.js?v=20261201c';
-import { createBlogFolder } from '../views/file-tree.js?v=20261201c';
-import { renderResourceTree } from '../views/resource-tree.js?v=20261201c';
-import { getRateLimit, getUserInfo, getUserInfoWithMeta, isAuthError, sanitizeToken } from '../../lib/github-api.js?v=20261201c';
+import { state } from '../core/state.js?v=20261202a';
+import { dom } from '../core/dom.js?v=20261202a';
+import { getGithubToken, safeSetStorage, showToast } from '../core/utils.js?v=20261202a';
+import { applyLoggedInUI, handleAuthFailure, updateLoginState } from '../core/auth.js?v=20261202a';
+import { initBlog, renderBlogs, renderMonthList } from '../views/list.js?v=20261202a';
+import { openFileInTab, openNewBlogMode } from '../views/editor.js?v=20261202a';
+import { createBlogFolder } from '../views/file-tree.js?v=20261202a';
+import { renderResourceTree } from '../views/resource-tree.js?v=20261202a';
+import { getRateLimit, getUserInfo, getUserInfoWithMeta, isAuthError, sanitizeToken } from '../../lib/github-api.js?v=20261202a';
 
 // 隐藏右键菜单
 document.addEventListener('click', () => {

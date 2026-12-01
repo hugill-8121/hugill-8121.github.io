@@ -53,46 +53,14 @@ export function loadBlogContent(blog, dom, renderMarkdownFunc, options = {}) {
             Prism.highlightAll();
         }
 
-        // 渲染数学公式并等待完成后显示内容
-        const showContent = () => {
-            dom.showLoading.style.display = 'none';
-            dom.showContent.style.display = 'block';
-        };
-
-        if (window.MathJax) {
-            const renderMath = () => {
-                if (window.MathJax.typesetPromise) {
-                    return window.MathJax.typesetPromise([dom.showContent])
-                        .then(() => {
-                            showContent();
-                        })
-                        .catch(err => {
-                            console.warn('MathJax渲染警告:', err);
-                            showContent();
-                        });
-                }
-                showContent();
-                return Promise.resolve();
-            };
-
-            if (window.MathJax.startup && window.MathJax.startup.promise) {
-                window.MathJax.startup.promise
-                    .then(renderMath)
-                    .catch(err => {
-                        console.warn('MathJax初始化警告:', err);
-                        showContent();
-                    });
-            } else if (window.MathJax.typesetPromise) {
-                setTimeout(() => {
-                    renderMath();
-                }, 100);
-            } else {
-                showContent();
-            }
-        } else {
-            showContent();
-        }
+    // 公式在 renderMarkdown 里已同步渲染成 HTML，这里直接显示，不再等待外部排版引擎
+    const showContent = () => {
+        dom.showLoading.style.display = 'none';
+        dom.showContent.style.display = 'block';
     };
+
+    showContent();
+}
 
     if (typeof options.content === 'string') {
         renderMarkdownContent(options.content);
@@ -164,19 +132,19 @@ export function renderMarkdown(markdownContent) {
         .replace(/<\/table>/g, '</table></div>');
 }
 
-// 公式占位：$$...$$ 与 $...$ 统一换成 %%MATHn%%，渲染完再原样填回
+// 公式占位：$$...$$ 与 $...$ 统一换成 %%MATHn%%，Markdown 转完再用 KaTeX 同步渲染填回
 function protectMath(text) {
     const store = [];
     const token = index => `%%MATH${index}%%`;
 
     let output = String(text).replace(/\$\$([\s\S]+?)\$\$/g, (match, body) => {
-        store.push(match);
+        store.push({ tex: body, display: true, source: match });
         return token(store.length - 1);
     });
 
     // 行内公式：$ 后不能是空白，结尾 $ 前不能是空白，避免把 "$100 和 $200" 之类误判
-    output = output.replace(/\$([^\s$](?:[^$\n]*?[^\s$])?)\$/g, (match) => {
-        store.push(match);
+    output = output.replace(/\$([^\s$](?:[^$\n]*?[^\s$])?)\$/g, (match, body) => {
+        store.push({ tex: body, display: false, source: match });
         return token(store.length - 1);
     });
 
@@ -184,11 +152,31 @@ function protectMath(text) {
         text: output,
         restore(html) {
             return String(html).replace(/%%MATH(\d+)%%/g, (match, index) => {
-                const math = store[Number(index)];
-                return math === undefined ? match : escapeHtml(math);
+                const item = store[Number(index)];
+                return item === undefined ? match : renderMathToHtml(item);
             });
         }
     };
+}
+
+/**
+ * 用 KaTeX 把单个公式渲染成 HTML。
+ * KaTeX 的输出是纯 span/math 结构，不含脚本；出错时退化为原始 LaTeX 文本。
+ */
+function renderMathToHtml(item) {
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+        try {
+            return window.katex.renderToString(item.tex, {
+                displayMode: item.display,
+                throwOnError: false,
+                strict: 'ignore',
+                trust: false
+            });
+        } catch (error) {
+            console.warn('KaTeX 渲染失败:', item.source.slice(0, 60), error);
+        }
+    }
+    return escapeHtml(item.source);
 }
 
 /**

@@ -1,12 +1,12 @@
 // 文章详情：按 uuid/标题定位文章、加载正文与最新 commit 信息。
 
-import { config, state } from '../core/state.js?v=20261201c';
-import { dom } from '../core/dom.js?v=20261201c';
-import { encodePath, getGithubToken } from '../core/utils.js?v=20261201c';
-import { handleAuthFailure } from '../core/auth.js?v=20261201c';
-import { createOctokit, fetchRepoFileText, isAuthError } from '../../lib/github-api.js?v=20261201c';
-import { loadBlogContent, renderMarkdown, switchToShow } from '../../lib/blog-utils.js?v=20261201c';
-import { ensureCommitsLoaded } from './list.js?v=20261201c';
+import { config, state } from '../core/state.js?v=20261202a';
+import { dom } from '../core/dom.js?v=20261202a';
+import { encodePath, getGithubToken } from '../core/utils.js?v=20261202a';
+import { handleAuthFailure } from '../core/auth.js?v=20261202a';
+import { createOctokit, fetchRepoFileText, isAuthError } from '../../lib/github-api.js?v=20261202a';
+import { loadBlogContent, renderMarkdown, switchToShow } from '../../lib/blog-utils.js?v=20261202a';
+import { ensureCommitsLoaded } from './list.js?v=20261202a';
 
 
 // 根据标题/uuid 显示博客
