@@ -1,6 +1,6 @@
 // 固定版本并使用 bundle 构建：不跟随 CDN 上的“最新版”及其依赖漂移，避免线上行为被悄悄改变
 import { Octokit } from "https://esm.sh/octokit@5.0.5/es2022/octokit.bundle.mjs";
-import { decodeBase64Utf8 } from "./blog-config.js?v=20261202c";
+import { decodeBase64Utf8 } from "./blog-config.js?v=20261202e";
 
 /**
  * 把仓库内的相对路径按段编码（兼容中文与空格）

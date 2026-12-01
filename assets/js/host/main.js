@@ -1,9 +1,9 @@
 // 图床独立页：host.html 的唯一入口。
 // 复用 lib/github-api.js 的仓库读写能力和 core 里的 Token/工具函数，不依赖首页的 dom/state 视图层。
 
-import { config } from '../app/core/state.js?v=20261202c';
-import { encodePath, getGithubToken, readFileAsBase64, safeClearToken, safeSetStorage, showToast } from '../app/core/utils.js?v=20261202c';
-import { CommitBatch, createOctokit, getUserInfo, isAuthError, listRepoPaths } from '../lib/github-api.js?v=20261202c';
+import { config } from '../app/core/state.js?v=20261202e';
+import { encodePath, getGithubToken, readFileAsBase64, safeClearToken, safeSetStorage, showToast } from '../app/core/utils.js?v=20261202e';
+import { CommitBatch, createOctokit, getUserInfo, isAuthError, listRepoPaths } from '../lib/github-api.js?v=20261202e';
 
 const HOST_ROOT = 'media';
 const WARN_MB = 5;

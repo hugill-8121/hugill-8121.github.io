@@ -1,10 +1,37 @@
 // 编辑区：多标签页、表单快照与脏标记、标签 chip、commit message、分类/目录候选。
 
-import { config, state } from '../core/state.js?v=20261202c';
-import { dom } from '../core/dom.js?v=20261202c';
-import { renderFileTree } from './file-tree.js?v=20261202c';
-import { renderResourceTree } from './resource-tree.js?v=20261202c';
-import { escapeHtml } from '../../lib/blog-utils.js?v=20261202c';
+import { config, state } from '../core/state.js?v=20261202e';
+import { dom } from '../core/dom.js?v=20261202e';
+import { renderFileTree } from './file-tree.js?v=20261202e';
+import { renderResourceTree } from './resource-tree.js?v=20261202e';
+import { escapeHtml, renderMarkdown } from '../../lib/blog-utils.js?v=20261202e';
+
+// ==================== 右侧实时预览 ====================
+
+let previewTimer = null;
+
+// 立刻按当前编辑框内容渲染一次预览（切标签/打开文件时用）
+export function renderEditorPreview() {
+    const box = document.getElementById('edit-preview');
+    if (!box || !dom.editContent) return;
+    const markdown = dom.editContent.value || '';
+    if (!markdown.trim()) {
+        box.innerHTML = '';
+        return;
+    }
+    box.innerHTML = renderMarkdown(markdown);
+    if (window.Prism) Prism.highlightAllUnder(box);
+}
+
+// 输入防抖：连续敲字时只在停顿 220ms 后渲染一次
+function scheduleEditorPreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(renderEditorPreview, 220);
+}
+
+if (dom.editContent) {
+    dom.editContent.addEventListener('input', scheduleEditorPreview);
+}
 
 // ==================== 编辑界面相关函数 ====================
 
@@ -179,6 +206,7 @@ export async function openFileInTab(blog, isNew = false) {
     renderEditorTags(tabBlog.tags || []);
     dom.editTags.value = '';
     dom.editContent.value = content;
+    renderEditorPreview();
     dom.editHidden.checked = !!tabBlog.hidden;
     dom.editCommitMessage.value = '';
     updateCommitMessagePlaceholder();
@@ -354,6 +382,7 @@ function switchToTab(tabId) {
     renderEditorTags(tab.blog.tags || []);
     dom.editTags.value = '';
     dom.editContent.value = state.editedContents.get(tabId) ?? '';
+    renderEditorPreview();
     dom.editHidden.checked = !!tab.blog.hidden;
     dom.editCommitMessage.value = tab.commitMessage || '';
     updateCommitMessagePlaceholder();
