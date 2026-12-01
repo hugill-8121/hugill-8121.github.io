@@ -133,6 +133,17 @@ function renderAuthChip(user) {
     el.logoutBtn.style.display = logged ? 'inline-flex' : 'none';
     if (logged) el.loginBar.classList.remove('show');
     if (el.tokenInput) el.tokenInput.value = logged ? getGithubToken() : '';
+    syncWriteUi();
+}
+
+// 上传/删除是写操作：未登录时把入口收掉，不留可点但必然失败的按钮
+function syncWriteUi() {
+    const logged = !!getGithubToken();
+    if (el.dropzone) {
+        el.dropzone.classList.toggle('is-locked', !logged);
+        el.dropzone.title = logged ? '' : '上传需要先登录：点右上角「登录」粘贴 Token';
+    }
+    if (loaded) renderGrid();
 }
 
 // 启动时静默校验本地 Token：失效就清掉，不留假登录态
@@ -463,7 +474,10 @@ function hostCard(item) {
         copyText(markdown, 'Markdown 已复制');
     }));
     ops.appendChild(opButton('fa-external-link', '新标签页打开原文件', () => window.open(url, '_blank', 'noopener')));
-    ops.appendChild(opButton('fa-trash-o', '删除（外链随之失效）', () => deleteItem(item), 'danger'));
+    // 删除是写操作：未登录不显示，避免游客点了只看到报错
+    if (getGithubToken()) {
+        ops.appendChild(opButton('fa-trash-o', '删除（外链随之失效）', () => deleteItem(item), 'danger'));
+    }
 
     meta.appendChild(name);
     meta.appendChild(sub);
@@ -560,6 +574,11 @@ async function loadItems(force = false) {
 
 function pickFiles() {
     if (busy) return;
+    if (!getGithubToken()) {
+        showToast('上传需要先登录：点右上角「登录」粘贴 Token', true);
+        el.loginBar.classList.add('show');
+        return;
+    }
     const input = document.createElement('input');
     input.type = 'file';
     input.multiple = true;

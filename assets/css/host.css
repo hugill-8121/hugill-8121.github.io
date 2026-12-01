@@ -233,6 +233,30 @@ a {
     opacity: 0.75;
 }
 
+/* 未登录：上传区降级为只读提示，点了会引导去登录 */
+.host-dropzone.is-locked {
+    cursor: not-allowed;
+    opacity: 0.6;
+    background: #f8fafc;
+}
+
+.host-dropzone.is-locked:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+.host-dropzone.is-locked .host-dropzone-icon {
+    color: #94a3b8;
+}
+
+.host-dropzone.is-locked::after {
+    content: "登录后可上传 / 删除";
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    color: #b45309;
+}
+
 .host-dropzone-icon {
     font-size: 1.6rem;
     color: #3b82f6;
