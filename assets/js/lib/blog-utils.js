@@ -166,17 +166,41 @@ function protectMath(text) {
 function renderMathToHtml(item) {
     if (window.katex && typeof window.katex.renderToString === 'function') {
         try {
-            return window.katex.renderToString(item.tex, {
+            return window.katex.renderToString(normalizeTex(item.tex), {
                 displayMode: item.display,
                 throwOnError: false,
                 strict: 'ignore',
-                trust: false
+                trust: false,
+                // KaTeX 的 \hat 又窄又低，会压在字母上；换成带间隙的宽帽
+                macros: { '\\hat': '\\widehat' }
             });
         } catch (error) {
             console.warn('KaTeX 渲染失败:', item.source.slice(0, 60), error);
         }
     }
     return escapeHtml(item.source);
+}
+
+/**
+ * 兼容 Markdown 里直接敲出来的数学字符，并修正 KaTeX 个别字形：
+ * 1. U+00B7 中点放进 \text{} 会被 KaTeX 当成未定义的 \cdotp，统一改写；
+ * 2. KaTeX 的 \| 画出来是两条斜杠，换成 U+2016 才是真正的双竖线（\big\| 这类定界符保留原样）。
+ */
+function normalizeTex(tex) {
+    let output = String(tex)
+        .replace(/\\text\{([^{}]*)\}/g, (match, inner) => `\\text{${inner.replace(/·/g, '$\\cdot$')}}`)
+        .replace(/·/g, '\\cdot ');
+
+    const keptBars = [];
+    output = output
+        .replace(/\\(big|Big|bigg|Bigg|left|right)\\\|/g, (match) => {
+            keptBars.push(match);
+            return `%%BAR${keptBars.length - 1}%%`;
+        })
+        .replace(/\\\|/g, '‖')
+        .replace(/%%BAR(\d+)%%/g, (match, index) => keptBars[Number(index)]);
+
+    return output;
 }
 
 /**

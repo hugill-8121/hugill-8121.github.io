@@ -1,16 +1,16 @@
 // 编辑表单与保存流程的事件绑定。
 
-import { config, state } from '../core/state.js?v=20261202a';
-import { dom } from '../core/dom.js?v=20261202a';
-import { getGithubToken } from '../core/utils.js?v=20261202a';
-import { renderBlogs, renderMonthList, renderTags } from '../views/list.js?v=20261202a';
-import { buildBlogShowUrl } from '../views/show.js?v=20261202a';
-import { addEditorTag, createNewCategory, getBlogFolder, getEditorTags, removeEditorTag, renderTabs, resolveCommitMessage, showEditStatus, snapshotActiveTab, updateCommitMessagePlaceholder } from '../views/editor.js?v=20261202a';
-import { renderFileTree } from '../views/file-tree.js?v=20261202a';
-import { applyCommittedResourceMoves, renderResourceTreeFromCache } from '../views/resource-tree.js?v=20261202a';
-import { appendPendingResources, updatePendingResourceBadge } from '../data/resource-queue.js?v=20261202a';
-import { CommitBatch, createOctokit, fetchBlogConfig } from '../../lib/github-api.js?v=20261202a';
-import { findBlogEntry, makeUuid, serializeBlogConfig, upsertBlogEntry } from '../../lib/blog-config.js?v=20261202a';
+import { config, state } from '../core/state.js?v=20261202c';
+import { dom } from '../core/dom.js?v=20261202c';
+import { getGithubToken } from '../core/utils.js?v=20261202c';
+import { renderBlogs, renderMonthList, renderTags } from '../views/list.js?v=20261202c';
+import { buildBlogShowUrl } from '../views/show.js?v=20261202c';
+import { addEditorTag, createNewCategory, getBlogFolder, getEditorTags, removeEditorTag, renderTabs, resolveCommitMessage, showEditStatus, snapshotActiveTab, updateCommitMessagePlaceholder } from '../views/editor.js?v=20261202c';
+import { renderFileTree } from '../views/file-tree.js?v=20261202c';
+import { applyCommittedResourceMoves, renderResourceTreeFromCache } from '../views/resource-tree.js?v=20261202c';
+import { appendPendingResources, updatePendingResourceBadge } from '../data/resource-queue.js?v=20261202c';
+import { CommitBatch, createOctokit, fetchBlogConfig } from '../../lib/github-api.js?v=20261202c';
+import { findBlogEntry, makeUuid, serializeBlogConfig, upsertBlogEntry } from '../../lib/blog-config.js?v=20261202c';
 
 export function bindEditorEvents() {
     // 编辑内容变化时实时更新未保存状态；标题变化时同步刷新默认提交信息的占位符
