@@ -71,6 +71,16 @@
           "算法",
           "加密模式"
         ]
+      },
+      {
+        "blog_uuid": "d4ee0cb0-07f6-45be-bdab-4f3ef32cefbf",
+        "title": "pqc",
+        "description": "pqc",
+        "path": "blog/算法/非对称算法/pqc.md",
+        "tags": [
+          "算法",
+          "后量子"
+        ]
       }
     ]
   }
