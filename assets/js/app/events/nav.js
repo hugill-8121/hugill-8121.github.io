@@ -1,14 +1,14 @@
 // 顶部导航、登录菜单、API 限额弹窗、时间筛选等事件绑定。
 
-import { state } from '../core/state.js';
-import { dom } from '../core/dom.js';
-import { getGithubToken, safeSetStorage, showToast } from '../core/utils.js';
-import { applyLoggedInUI, handleAuthFailure, updateLoginState } from '../core/auth.js';
-import { initBlog, renderBlogs, renderMonthList } from '../views/list.js';
-import { openFileInTab, openNewBlogMode } from '../views/editor.js';
-import { createBlogFolder } from '../views/file-tree.js';
-import { renderResourceTree } from '../views/resource-tree.js';
-import { getRateLimit, getUserInfo, getUserInfoWithMeta, isAuthError, sanitizeToken } from '../../lib/github-api.js';
+import { state } from '../core/state.js?v=20261201c';
+import { dom } from '../core/dom.js?v=20261201c';
+import { getGithubToken, safeSetStorage, showToast } from '../core/utils.js?v=20261201c';
+import { applyLoggedInUI, handleAuthFailure, updateLoginState } from '../core/auth.js?v=20261201c';
+import { initBlog, renderBlogs, renderMonthList } from '../views/list.js?v=20261201c';
+import { openFileInTab, openNewBlogMode } from '../views/editor.js?v=20261201c';
+import { createBlogFolder } from '../views/file-tree.js?v=20261201c';
+import { renderResourceTree } from '../views/resource-tree.js?v=20261201c';
+import { getRateLimit, getUserInfo, getUserInfoWithMeta, isAuthError, sanitizeToken } from '../../lib/github-api.js?v=20261201c';
 
 // 隐藏右键菜单
 document.addEventListener('click', () => {

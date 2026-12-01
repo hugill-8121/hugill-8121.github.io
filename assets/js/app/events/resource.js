@@ -1,11 +1,11 @@
 // 资源工具条、上传弹窗、拖拽移动等事件绑定。
 
-import { state } from '../core/state.js';
-import { dom } from '../core/dom.js';
-import { getGithubToken } from '../core/utils.js';
-import { RESOURCE_ROOT } from '../data/repo-tree.js';
-import { endResourceDrag, filterResourceItems, isResourceMoveTargetAllowed, moveResourceFile } from '../views/resource-tree.js';
-import { closeResourceUploadModal, commitPendingResources, commitPendingVisibility, openResourceUploadModal, pickResourceFiles, queueResourceFolder, updateResourceUploadHint } from '../data/resource-queue.js';
+import { state } from '../core/state.js?v=20261201c';
+import { dom } from '../core/dom.js?v=20261201c';
+import { getGithubToken } from '../core/utils.js?v=20261201c';
+import { RESOURCE_ROOT } from '../data/repo-tree.js?v=20261201c';
+import { endResourceDrag, filterResourceItems, isResourceMoveTargetAllowed, moveResourceFile } from '../views/resource-tree.js?v=20261201c';
+import { closeResourceUploadModal, commitPendingResources, commitPendingVisibility, openResourceUploadModal, pickResourceFiles, queueResourceFolder, updateResourceUploadHint } from '../data/resource-queue.js?v=20261201c';
 
 export function bindResourceEvents() {
     // 资源搜索事件

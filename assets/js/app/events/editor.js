@@ -1,16 +1,16 @@
 // 编辑表单与保存流程的事件绑定。
 
-import { config, state } from '../core/state.js';
-import { dom } from '../core/dom.js';
-import { getGithubToken } from '../core/utils.js';
-import { renderBlogs, renderMonthList, renderTags } from '../views/list.js';
-import { buildBlogShowUrl } from '../views/show.js';
-import { addEditorTag, createNewCategory, getBlogFolder, getEditorTags, removeEditorTag, renderTabs, resolveCommitMessage, showEditStatus, snapshotActiveTab, updateCommitMessagePlaceholder } from '../views/editor.js';
-import { renderFileTree } from '../views/file-tree.js';
-import { applyCommittedResourceMoves, renderResourceTreeFromCache } from '../views/resource-tree.js';
-import { appendPendingResources, updatePendingResourceBadge } from '../data/resource-queue.js';
-import { CommitBatch, createOctokit, fetchBlogConfig } from '../../lib/github-api.js';
-import { findBlogEntry, makeUuid, serializeBlogConfig, upsertBlogEntry } from '../../lib/blog-config.js';
+import { config, state } from '../core/state.js?v=20261201c';
+import { dom } from '../core/dom.js?v=20261201c';
+import { getGithubToken } from '../core/utils.js?v=20261201c';
+import { renderBlogs, renderMonthList, renderTags } from '../views/list.js?v=20261201c';
+import { buildBlogShowUrl } from '../views/show.js?v=20261201c';
+import { addEditorTag, createNewCategory, getBlogFolder, getEditorTags, removeEditorTag, renderTabs, resolveCommitMessage, showEditStatus, snapshotActiveTab, updateCommitMessagePlaceholder } from '../views/editor.js?v=20261201c';
+import { renderFileTree } from '../views/file-tree.js?v=20261201c';
+import { applyCommittedResourceMoves, renderResourceTreeFromCache } from '../views/resource-tree.js?v=20261201c';
+import { appendPendingResources, updatePendingResourceBadge } from '../data/resource-queue.js?v=20261201c';
+import { CommitBatch, createOctokit, fetchBlogConfig } from '../../lib/github-api.js?v=20261201c';
+import { findBlogEntry, makeUuid, serializeBlogConfig, upsertBlogEntry } from '../../lib/blog-config.js?v=20261201c';
 
 export function bindEditorEvents() {
     // 编辑内容变化时实时更新未保存状态；标题变化时同步刷新默认提交信息的占位符

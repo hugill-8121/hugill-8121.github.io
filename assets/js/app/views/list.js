@@ -1,11 +1,11 @@
 // 首页列表：配置加载、commit 信息缓存、标签云、月份筛选、文章卡片。
 
-import { config, state } from '../core/state.js';
-import { dom } from '../core/dom.js';
-import { getGithubToken, setPageFavicon } from '../core/utils.js';
-import { loadRepoTreeOnce } from '../data/repo-tree.js';
-import { batchGetFileCommits } from '../../lib/github-api.js';
-import { renderSiteFooter } from './footer.js';
+import { config, state } from '../core/state.js?v=20261201c';
+import { dom } from '../core/dom.js?v=20261201c';
+import { getGithubToken, setPageFavicon } from '../core/utils.js?v=20261201c';
+import { loadRepoTreeOnce } from '../data/repo-tree.js?v=20261201c';
+import { batchGetFileCommits } from '../../lib/github-api.js?v=20261201c';
+import { renderSiteFooter } from './footer.js?v=20261201c';
 
 // 加载博客配置
 export async function loadBlogSettings() {

@@ -1,10 +1,10 @@
 // 登录态：校验 Token、登录/登出 UI、Token 失效降级为匿名浏览。
 
-import { state } from './state.js';
-import { dom } from './dom.js';
-import { getGithubToken, safeClearToken, setFaviconToAvatar, setPageFavicon, showToast } from './utils.js';
-import { renderResourceTree } from '../views/resource-tree.js';
-import { getUserInfo, isAuthError } from '../../lib/github-api.js';
+import { state } from './state.js?v=20261201c';
+import { dom } from './dom.js?v=20261201c';
+import { getGithubToken, safeClearToken, setFaviconToAvatar, setPageFavicon, showToast } from './utils.js?v=20261201c';
+import { renderResourceTree } from '../views/resource-tree.js?v=20261201c';
+import { getUserInfo, isAuthError } from '../../lib/github-api.js?v=20261201c';
 
 // Token 失效：清掉本地缓存，降级为匿名读取（公开仓库只读无需 Token）
 export function handleAuthFailure(message) {
