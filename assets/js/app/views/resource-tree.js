@@ -6,7 +6,7 @@ import { getGithubToken, showToast } from '../core/utils.js';
 import { renderFileTree } from './file-tree.js';
 import { RESOURCE_ROOT, buildResourceTree, loadResourcePaths } from '../data/repo-tree.js';
 import { deleteResourceFile, deleteResourceFolder, getFileIcon, pendingResourceCount, pickResourceFiles, queueResourceFolder, rawResourceUrl, refreshResourceUploadFolders, updatePendingResourceBadge } from '../data/resource-queue.js';
-import { escapeHtml } from '../../lib/blog-utils.js';
+import { escapeHtml } from '../../lib/blog-utils.js?v=20261201';
 
 // ==================== 资源文件拖拽移动 / 重命名 ====================
 // 拖动资源树里的文件到另一个文件夹、或右键重命名，都只是“登记待提交”，

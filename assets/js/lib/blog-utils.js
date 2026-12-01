@@ -132,6 +132,11 @@ export function renderMarkdown(markdownContent) {
             return `<pre><code>${escapeHtml(code)}</code></pre>`;
         });
 
+    // 把公式先摘出来占位：showdown 会把 s_1 里的下划线当强调、把表格里的 | 当分隔符，
+    // 数学内容（尤其矩阵/下标/绝对值符号）必须整段跳过 Markdown 处理
+    const protectedMath = protectMath(processedContent);
+    processedContent = protectedMath.text;
+
     // 使用showdown转换为HTML
     const converter = new showdown.Converter({
         tables: true,
@@ -139,17 +144,51 @@ export function renderMarkdown(markdownContent) {
         strikethrough: true,
         ghCodeBlocks: true
     });
-    const html = converter.makeHtml(processedContent);
+    let html = converter.makeHtml(processedContent);
 
     if (window.DOMPurify) {
-        return window.DOMPurify.sanitize(html, {
+        html = window.DOMPurify.sanitize(html, {
             ADD_ATTR: ['target', 'rel'],
             ADD_TAGS: ['iframe'] // 允许嵌入视频等，属性仍会被清洗
         });
+    } else {
+        console.warn('DOMPurify 未加载，Markdown 输出未经清洗');
     }
 
-    console.warn('DOMPurify 未加载，Markdown 输出未经清洗');
-    return html;
+    // 净化之后再放回公式原文（放回前先转义，DOMPurify 不会误判公式里的 < 为标签）
+    const restoredHtml = protectedMath.restore(html);
+
+    // 表格套一层横向滚动容器，宽表（参数对比表）在窄屏下不撑破正文
+    return restoredHtml
+        .replace(/<table>/g, '<div class="table-wrap"><table>')
+        .replace(/<\/table>/g, '</table></div>');
+}
+
+// 公式占位：$$...$$ 与 $...$ 统一换成 %%MATHn%%，渲染完再原样填回
+function protectMath(text) {
+    const store = [];
+    const token = index => `%%MATH${index}%%`;
+
+    let output = String(text).replace(/\$\$([\s\S]+?)\$\$/g, (match, body) => {
+        store.push(match);
+        return token(store.length - 1);
+    });
+
+    // 行内公式：$ 后不能是空白，结尾 $ 前不能是空白，避免把 "$100 和 $200" 之类误判
+    output = output.replace(/\$([^\s$](?:[^$\n]*?[^\s$])?)\$/g, (match) => {
+        store.push(match);
+        return token(store.length - 1);
+    });
+
+    return {
+        text: output,
+        restore(html) {
+            return String(html).replace(/%%MATH(\d+)%%/g, (match, index) => {
+                const math = store[Number(index)];
+                return math === undefined ? match : escapeHtml(math);
+            });
+        }
+    };
 }
 
 /**

@@ -4,7 +4,7 @@ import { config, state } from '../core/state.js';
 import { dom } from '../core/dom.js';
 import { renderFileTree } from './file-tree.js';
 import { renderResourceTree } from './resource-tree.js';
-import { escapeHtml } from '../../lib/blog-utils.js';
+import { escapeHtml } from '../../lib/blog-utils.js?v=20261201';
 
 // ==================== 编辑界面相关函数 ====================
 

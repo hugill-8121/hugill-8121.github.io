@@ -5,7 +5,7 @@ import { dom } from '../core/dom.js';
 import { encodePath, getGithubToken } from '../core/utils.js';
 import { handleAuthFailure } from '../core/auth.js';
 import { createOctokit, fetchRepoFileText, isAuthError } from '../../lib/github-api.js';
-import { loadBlogContent, renderMarkdown, switchToShow } from '../../lib/blog-utils.js';
+import { loadBlogContent, renderMarkdown, switchToShow } from '../../lib/blog-utils.js?v=20261201';
 import { ensureCommitsLoaded } from './list.js';
 
 

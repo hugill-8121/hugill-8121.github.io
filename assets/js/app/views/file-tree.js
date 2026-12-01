@@ -6,7 +6,7 @@ import { getGithubToken, showToast } from '../core/utils.js';
 import { loadFoldersForEdit, openFileInTab } from './editor.js';
 import { updateVisibilityCommitBadge } from '../data/resource-queue.js';
 import { CommitBatch, createOctokit } from '../../lib/github-api.js';
-import { escapeHtml } from '../../lib/blog-utils.js';
+import { escapeHtml } from '../../lib/blog-utils.js?v=20261201';
 
 // ==================== 左侧文件栏（blog 目录） ====================
 // 记住已展开的文件夹（相对 blog/ 的路径）。重新渲染（打开/保存文章）时保持用户的展开状态，
