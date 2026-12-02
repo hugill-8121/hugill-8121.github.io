@@ -1,11 +1,11 @@
 // 首页列表：配置加载、commit 信息缓存、标签云、月份筛选、文章卡片。
 
-import { config, state } from '../core/state.js?v=20261202e';
-import { dom } from '../core/dom.js?v=20261202e';
-import { getGithubToken, setPageFavicon } from '../core/utils.js?v=20261202e';
-import { loadRepoTreeOnce } from '../data/repo-tree.js?v=20261202e';
-import { batchGetFileCommits } from '../../lib/github-api.js?v=20261202e';
-import { renderSiteFooter } from './footer.js?v=20261202e';
+import { config, state } from '../core/state.js?v=20261202f';
+import { dom } from '../core/dom.js?v=20261202f';
+import { getGithubToken, setPageFavicon } from '../core/utils.js?v=20261202f';
+import { loadRepoTreeOnce } from '../data/repo-tree.js?v=20261202f';
+import { batchGetFileCommits } from '../../lib/github-api.js?v=20261202f';
+import { renderSiteFooter } from './footer.js?v=20261202f';
 
 // 加载博客配置
 export async function loadBlogSettings() {
@@ -70,14 +70,15 @@ async function prefetchBlogContents() {
 }
 
 // 初始化博客内容
-export async function initBlog() {
+// options.refreshCommits：手动点“刷新”时忽略提交信息本地缓存，真正重新拉一次
+export async function initBlog(options = {}) {
     try {
         const response = await fetch(`blog-config.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!response.ok) throw new Error('配置文件加载失败');
         
         const blogConfig = await response.json();
         state.blogConfigData = blogConfig;
-        await processBlogData(blogConfig);
+        await processBlogData(blogConfig, options);
         dom.loadingEl.style.display = 'none';
     } catch (error) {
         console.error('初始化失败:', error);
@@ -86,7 +87,7 @@ export async function initBlog() {
 }
 
 // 处理博客数据
-async function processBlogData(cfg) {
+async function processBlogData(cfg, { refreshCommits = false } = {}) {
     state.allBlogs = [];
     state.allTags.clear();
     state.globalCommitMap.clear();
@@ -114,6 +115,7 @@ async function processBlogData(cfg) {
     });
 
     // 先显示博客列表（不包含commit信息）
+    commitLoadFailed = false;
     renderTags();
     renderMonthList();
     renderBlogs();
@@ -126,16 +128,17 @@ async function processBlogData(cfg) {
     }
 
     // 异步加载commit信息（整个页面只跑一次，详情页会复用这个 Promise）
-    ensureCommitsLoaded();
+    ensureCommitsLoaded(refreshCommits);
 }
 
 // 提交信息只批量拉一次：首页初次渲染和详情页直开共用同一个请求，
 // 已有结果时直接返回，不再重复请求。
 let commitLoadPromise = null;
 
-export function ensureCommitsLoaded() {
+export function ensureCommitsLoaded(force = false) {
+    if (force) commitLoadPromise = null;
     if (!commitLoadPromise) {
-        commitLoadPromise = loadCommitsAsync().catch(error => {
+        commitLoadPromise = loadCommitsAsync(force).catch(error => {
             console.warn('加载提交信息失败:', error);
             commitLoadFailed = true;
         });
@@ -208,19 +211,21 @@ function applyCommitCache() {
 }
 
 // 异步加载commit信息
-async function loadCommitsAsync() {
+async function loadCommitsAsync(force = false) {
     const filePaths = state.allBlogs.map(blog => blog.path);
     const totalFiles = filePaths.length;
     commitLoadFailed = false;
 
     // 先用缓存渲染一次，网络慢或限流时时间筛选也能用
-    if (applyCommitCache()) {
+    const cacheApplied = applyCommitCache();
+    if (cacheApplied) {
         renderMonthList();
         renderBlogs();
     }
 
-    // 匿名访问且本地缓存仍有效：直接用缓存，不再逐篇请求 commits API（省 60 次/小时额度）
-    if (!getGithubToken() && state.globalCommitMap.size > 0) {
+    // 匿名访问且本地缓存仍有效：直接用缓存，不再逐篇请求 commits API（省 60 次/小时额度）；
+    // 手动刷新（force）时例外，否则点“刷新”永远只能看到旧提交时间
+    if (!force && !getGithubToken() && state.globalCommitMap.size > 0) {
         renderTags();
         renderMonthList();
         renderBlogs();
@@ -354,6 +359,8 @@ export function renderBlogs() {
     if (!dom.blogContainer) return;
 
     dom.blogContainer.innerHTML = '';
+    // 提交信息获取失败的提示会在重绘时被清掉，这里补回来
+    updateCommitFailureHint();
 
     // 先排除主页隐藏的文章，再应用标签过滤（多选：命中任一选中标签即可，与月份多选保持一致）
     let filteredBlogs = state.allBlogs.filter(blog => !blog.hidden);
@@ -433,9 +440,6 @@ function getMonthKey(date) {
 export function renderMonthList() {
     if (!dom.monthList) return;
 
-    console.log('渲染月份列表，allBlogs数量:', state.allBlogs.length);
-    console.log('allBlogs:', state.allBlogs);
-
     // 统计每个月的博客数量（主页隐藏的文章不计入月份筛选）
     const monthStats = new Map();
     state.allBlogs.forEach(blog => {
@@ -443,12 +447,8 @@ export function renderMonthList() {
         if (blog.lastModified) {
             const monthKey = getMonthKey(blog.lastModified);
             monthStats.set(monthKey, (monthStats.get(monthKey) || 0) + 1);
-        } else {
-            console.warn('博客没有lastModified:', blog.title, blog.path);
         }
     });
-
-    console.log('月份统计:', monthStats);
 
     // 按月份降序排序
     const sortedMonths = Array.from(monthStats.keys()).sort((a, b) => b.localeCompare(a));
@@ -538,7 +538,7 @@ function createBlogCard(article) {
 
     const cardTags = document.createElement('div');
     cardTags.className = 'card-tags';
-    article.tags.forEach(tag => {
+    (Array.isArray(article.tags) ? article.tags : []).forEach(tag => {
         const tagSpan = document.createElement('span');
         tagSpan.className = 'card-tag';
         tagSpan.textContent = tag;

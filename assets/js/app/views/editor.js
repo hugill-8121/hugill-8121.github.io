@@ -1,10 +1,10 @@
 // 编辑区：多标签页、表单快照与脏标记、标签 chip、commit message、分类/目录候选。
 
-import { config, state } from '../core/state.js?v=20261202e';
-import { dom } from '../core/dom.js?v=20261202e';
-import { renderFileTree } from './file-tree.js?v=20261202e';
-import { renderResourceTree } from './resource-tree.js?v=20261202e';
-import { escapeHtml, renderMarkdown } from '../../lib/blog-utils.js?v=20261202e';
+import { config, state } from '../core/state.js?v=20261202f';
+import { dom } from '../core/dom.js?v=20261202f';
+import { renderFileTree } from './file-tree.js?v=20261202f';
+import { renderResourceTree } from './resource-tree.js?v=20261202f';
+import { escapeHtml, renderMarkdown } from '../../lib/blog-utils.js?v=20261202f';
 
 // ==================== 右侧实时预览 ====================
 
@@ -136,7 +136,8 @@ function showEditContainer() {
     dom.containers.show.classList.remove('container-active');
     dom.containers.edit.classList.add('container-active');
     dom.containers.edit.classList.remove('container-hidden');
-    document.querySelector('.sidebar-left').style.display = 'none';
+    const sidebar = document.querySelector('.sidebar-left');
+    if (sidebar) sidebar.style.display = 'none';
 }
 
 // 打开文件到标签页（isNew = false 表示编辑已有博客）
@@ -435,7 +436,8 @@ function closeTab(tabId, event) {
             dom.containers.list.classList.add('container-active');
             dom.containers.list.classList.remove('container-hidden');
             // 回到列表时恢复左侧时间过滤器
-            document.querySelector('.sidebar-left').style.display = 'block';
+            const sidebar = document.querySelector('.sidebar-left');
+            if (sidebar) sidebar.style.display = 'block';
         }
     }
 
@@ -475,7 +477,7 @@ export function renderTabs() {
 async function loadGroupsForEdit() {
     try {
         let cfg = state.blogConfigData;
-        if (!config) {
+        if (!cfg) {
             const response = await fetch(`blog-config.json?t=${Date.now()}`, { cache: 'no-store' });
             if (!response.ok) return;
             cfg = await response.json();

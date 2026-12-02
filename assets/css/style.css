@@ -225,6 +225,8 @@ h1 {
     box-shadow: 0 1px 3px rgba(0,0,0,0.12);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     cursor: pointer;
+    /* grid 子项默认 min-width:auto，内部超长不可断行文本会把卡片和整页撑宽 */
+    min-width: 0;
 }
 
 .blog-card:hover {
@@ -282,6 +284,7 @@ h1 {
     align-items: center;
     margin-bottom: 0.35rem;
     line-height: 1.4;
+    min-width: 0;
 }
 
 .footer-row:last-child {
@@ -297,6 +300,7 @@ h1 {
 .footer-value {
     color: #4b5563;
     flex: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -447,6 +451,8 @@ h1 {
 .entry .table-wrap {
     overflow-x: auto;
     margin: 1em 0;
+    /* KaTeX 隐藏的 MathML 是 position:absolute，容器不定位会跑到页面最外层、把整页撑宽 */
+    position: relative;
 }
 
 .entry table {
@@ -478,6 +484,7 @@ h1 {
     overflow-x: auto;
     overflow-y: hidden;
     padding: 2px 0;
+    position: relative;
 }
 
 .entry .katex {
@@ -553,6 +560,23 @@ h1 {
     }
     h1 {
         font-size: 2rem;
+    }
+}
+
+/* 窄屏（手机/侧边栏）：右上角头像会压住居中的标题，把标题往下让一行 */
+@media (max-width: 480px) {
+    body {
+        padding: 1.25rem 0.75rem;
+    }
+    header {
+        padding-top: 2.75rem;
+    }
+    h1 {
+        font-size: 1.6rem;
+        overflow-wrap: anywhere;
+    }
+    .header-desc {
+        font-size: 1rem;
     }
 }
 

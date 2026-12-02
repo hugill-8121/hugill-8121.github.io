@@ -1,14 +1,14 @@
 // 顶部导航、登录菜单、API 限额弹窗、时间筛选等事件绑定。
 
-import { state } from '../core/state.js?v=20261202e';
-import { dom } from '../core/dom.js?v=20261202e';
-import { getGithubToken, safeSetStorage, showToast } from '../core/utils.js?v=20261202e';
-import { applyLoggedInUI, handleAuthFailure, updateLoginState } from '../core/auth.js?v=20261202e';
-import { initBlog, renderBlogs, renderMonthList } from '../views/list.js?v=20261202e';
-import { openFileInTab, openNewBlogMode } from '../views/editor.js?v=20261202e';
-import { createBlogFolder } from '../views/file-tree.js?v=20261202e';
-import { renderResourceTree } from '../views/resource-tree.js?v=20261202e';
-import { getRateLimit, getUserInfo, getUserInfoWithMeta, isAuthError, sanitizeToken } from '../../lib/github-api.js?v=20261202e';
+import { state } from '../core/state.js?v=20261202f';
+import { dom } from '../core/dom.js?v=20261202f';
+import { getGithubToken, safeSetStorage, showToast } from '../core/utils.js?v=20261202f';
+import { applyLoggedInUI, handleAuthFailure, updateLoginState } from '../core/auth.js?v=20261202f';
+import { initBlog, renderBlogs, renderMonthList } from '../views/list.js?v=20261202f';
+import { openFileInTab, openNewBlogMode } from '../views/editor.js?v=20261202f';
+import { createBlogFolder } from '../views/file-tree.js?v=20261202f';
+import { renderResourceTree } from '../views/resource-tree.js?v=20261202f';
+import { getRateLimit, getUserInfo, getUserInfoWithMeta, isAuthError, sanitizeToken } from '../../lib/github-api.js?v=20261202f';
 
 // 隐藏右键菜单
 document.addEventListener('click', () => {
@@ -64,7 +64,8 @@ export function bindNavEvents() {
 
     dom.refreshItem.addEventListener('click', async () => {
         dom.refreshItem.classList.add('disabled');
-        await initBlog();
+        // 手动刷新时连提交信息一起重新拉，不命中 30 分钟的本地缓存
+        await initBlog({ refreshCommits: true });
         dom.refreshItem.classList.remove('disabled');
         dom.loginMenu.classList.remove('show');
     });

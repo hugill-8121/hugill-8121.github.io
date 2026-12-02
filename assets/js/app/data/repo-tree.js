@@ -1,10 +1,10 @@
 // 仓库树：一次递归抓取并缓存（5 分钟 TTL），资源栏与文件栏共用同一份。
 
-import { config, state } from '../core/state.js?v=20261202e';
-import { getGithubToken } from '../core/utils.js?v=20261202e';
-import { handleAuthFailure } from '../core/auth.js?v=20261202e';
-import { loadFoldersForEdit } from '../views/editor.js?v=20261202e';
-import { createOctokit, isAuthError, listRepoPaths } from '../../lib/github-api.js?v=20261202e';
+import { config, state } from '../core/state.js?v=20261202f';
+import { getGithubToken } from '../core/utils.js?v=20261202f';
+import { handleAuthFailure } from '../core/auth.js?v=20261202f';
+import { loadFoldersForEdit } from '../views/editor.js?v=20261202f';
+import { createOctokit, isAuthError, listRepoPaths } from '../../lib/github-api.js?v=20261202f';
 
 // ==================== 资源栏（media/blog 目录） ====================
 

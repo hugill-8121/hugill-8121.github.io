@@ -1,9 +1,9 @@
 // 图床独立页：host.html 的唯一入口。
 // 复用 lib/github-api.js 的仓库读写能力和 core 里的 Token/工具函数，不依赖首页的 dom/state 视图层。
 
-import { config } from '../app/core/state.js?v=20261202e';
-import { encodePath, getGithubToken, readFileAsBase64, safeClearToken, safeSetStorage, showToast } from '../app/core/utils.js?v=20261202e';
-import { CommitBatch, createOctokit, getUserInfo, isAuthError, listRepoPaths } from '../lib/github-api.js?v=20261202e';
+import { config } from '../app/core/state.js?v=20261202f';
+import { encodePath, getGithubToken, readFileAsBase64, safeClearToken, safeSetStorage, showToast } from '../app/core/utils.js?v=20261202f';
+import { CommitBatch, createOctokit, getUserInfo, isAuthError, listRepoPaths } from '../lib/github-api.js?v=20261202f';
 
 const HOST_ROOT = 'media';
 const WARN_MB = 5;
@@ -779,7 +779,14 @@ async function init() {
     el.empty.textContent = '正在读取 media/ 目录...';
     setStatus('正在读取 media/ 目录...');
     // 支持 #/media/pictures/desktop 这样的目录深链，刷新后停在原目录
-    const hashPath = decodeURIComponent(String(location.hash || '').replace(/^#\/?/, ''));
+    const rawHash = String(location.hash || '').replace(/^#\/?/, '');
+    let hashPath = '';
+    try {
+        hashPath = decodeURIComponent(rawHash);
+    } catch (error) {
+        // 地址里带残缺的 % 转义时不要让整个页面初始化失败
+        hashPath = rawHash;
+    }
     if (hashPath.startsWith(HOST_ROOT)) currentDir = hashPath.replace(/\/+$/, '') || HOST_ROOT;
     if (el.target) el.target.value = currentDir;
     bindEvents();

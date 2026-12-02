@@ -1,14 +1,14 @@
 // 资源栏队列：上传/新建目录/删除只登记，点“提交资源”或保存文章时一次提交。
 
-import { config, state } from '../core/state.js?v=20261202e';
-import { dom } from '../core/dom.js?v=20261202e';
-import { getGithubToken, readFileAsBase64 } from '../core/utils.js?v=20261202e';
-import { renderBlogs, renderMonthList, renderTags } from '../views/list.js?v=20261202e';
-import { renderFileTree } from '../views/file-tree.js?v=20261202e';
-import { RESOURCE_ROOT } from './repo-tree.js?v=20261202e';
-import { applyCommittedResourceMoves, findPendingResourceMove, isResourcePathTaken, renderResourceTreeFromCache } from '../views/resource-tree.js?v=20261202e';
-import { CommitBatch, createOctokit, fetchBlogConfig } from '../../lib/github-api.js?v=20261202e';
-import { findBlogEntry, serializeBlogConfig } from '../../lib/blog-config.js?v=20261202e';
+import { config, state } from '../core/state.js?v=20261202f';
+import { dom } from '../core/dom.js?v=20261202f';
+import { getGithubToken, readFileAsBase64 } from '../core/utils.js?v=20261202f';
+import { renderBlogs, renderMonthList, renderTags } from '../views/list.js?v=20261202f';
+import { renderFileTree } from '../views/file-tree.js?v=20261202f';
+import { RESOURCE_ROOT } from './repo-tree.js?v=20261202f';
+import { applyCommittedResourceMoves, findPendingResourceMove, isResourcePathTaken, renderResourceTreeFromCache } from '../views/resource-tree.js?v=20261202f';
+import { CommitBatch, createOctokit, fetchBlogConfig } from '../../lib/github-api.js?v=20261202f';
+import { findBlogEntry, serializeBlogConfig } from '../../lib/blog-config.js?v=20261202f';
 
 export function refreshResourceUploadFolders() {
     const select = dom.resourceUploadFolder;

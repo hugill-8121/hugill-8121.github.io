@@ -1,11 +1,11 @@
 // 资源工具条、上传弹窗、拖拽移动等事件绑定。
 
-import { state } from '../core/state.js?v=20261202e';
-import { dom } from '../core/dom.js?v=20261202e';
-import { getGithubToken } from '../core/utils.js?v=20261202e';
-import { RESOURCE_ROOT } from '../data/repo-tree.js?v=20261202e';
-import { endResourceDrag, filterResourceItems, isResourceMoveTargetAllowed, moveResourceFile } from '../views/resource-tree.js?v=20261202e';
-import { closeResourceUploadModal, commitPendingResources, commitPendingVisibility, openResourceUploadModal, pickResourceFiles, queueResourceFolder, updateResourceUploadHint } from '../data/resource-queue.js?v=20261202e';
+import { state } from '../core/state.js?v=20261202f';
+import { dom } from '../core/dom.js?v=20261202f';
+import { getGithubToken } from '../core/utils.js?v=20261202f';
+import { RESOURCE_ROOT } from '../data/repo-tree.js?v=20261202f';
+import { endResourceDrag, filterResourceItems, isResourceMoveTargetAllowed, moveResourceFile } from '../views/resource-tree.js?v=20261202f';
+import { closeResourceUploadModal, commitPendingResources, commitPendingVisibility, openResourceUploadModal, pickResourceFiles, queueResourceFolder, updateResourceUploadHint } from '../data/resource-queue.js?v=20261202f';
 
 export function bindResourceEvents() {
     // 资源搜索事件
@@ -91,7 +91,7 @@ export function bindResourceEvents() {
         if (!state.resourceDragState) return;
         if (e.target.closest('.tree-item')) return;
         e.preventDefault();
-        const dragged = state.state.resourceDragState;
+        const dragged = state.resourceDragState;
         endResourceDrag();
         moveResourceFile(dragged.path, RESOURCE_ROOT);
     });

@@ -9,8 +9,8 @@
 //
 // 链接行末尾固定追加一个内置的“图床”入口（host.html），配置里的 links 只管外链。
 
-import { dom } from '../core/dom.js?v=20261202e';
-import { state } from '../core/state.js?v=20261202e';
+import { dom } from '../core/dom.js?v=20261202f';
+import { state } from '../core/state.js?v=20261202f';
 
 const SAFE_LINK_RE = /^(https?:|mailto:)/i;
 const SAFE_AVATAR_RE = /^(https?:|\/|\.\/|assets\/|media\/)/i;

@@ -48,9 +48,9 @@ export function loadBlogContent(blog, dom, renderMarkdownFunc, options = {}) {
         const html = renderMarkdownFunc(markdown);
         dom.showContent.innerHTML = html;
 
-        // 代码高亮
+        // 代码高亮：只处理正文容器，避免把整页（含编辑预览）重复高亮一遍
         if (window.Prism) {
-            Prism.highlightAll();
+            Prism.highlightAllUnder(dom.showContent);
         }
 
     // 公式在 renderMarkdown 里已同步渲染成 HTML，这里直接显示，不再等待外部排版引擎
