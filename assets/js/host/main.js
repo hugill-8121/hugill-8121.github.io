@@ -115,6 +115,50 @@ async function copyText(text, message = '已复制') {
     }
 }
 
+// 下载单个文件：同源时 <a download> 直接走浏览器另存为；
+// 跨源（本地调试、镜像域名）download 属性会被忽略，退回 fetch + Blob 生成本地对象再存
+async function downloadItem(item) {
+    const url = hostUrlFor(item.path);
+    let sameOrigin = false;
+    try {
+        sameOrigin = new URL(url).origin === location.origin;
+    } catch (error) {
+        sameOrigin = false;
+    }
+
+    if (sameOrigin) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = item.name;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast(`已开始下载 ${item.name}`);
+        return;
+    }
+
+    showToast(`正在下载 ${item.name} ...`);
+    try {
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const blob = await response.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = item.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+        showToast(`已下载 ${item.name}`);
+    } catch (error) {
+        console.error('下载失败:', error);
+        window.open(url, '_blank', 'noopener');
+        showToast(`下载失败，已在新标签页打开：${error.message || error}`, true);
+    }
+}
+
 // ==================== 登录态 ====================
 
 function renderAuthChip(user) {
@@ -469,6 +513,7 @@ function hostCard(item) {
     const ops = document.createElement('div');
     ops.className = 'host-ops';
     ops.appendChild(opButton('fa-link', '复制直链', () => copyText(url, '直链已复制')));
+    ops.appendChild(opButton('fa-download', '下载文件', () => downloadItem(item)));
     ops.appendChild(opButton('fa-code', '复制 Markdown', () => {
         const markdown = kind === 'image' ? `![${item.name}](${url})` : `[${item.name}](${url})`;
         copyText(markdown, 'Markdown 已复制');
